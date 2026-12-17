@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>David-OS Rust · API + Actions</title>
+<style>
+:root{--bg:#0b0d12;--p:#0d1116;--p2:#131a21;--line:#232c36;--line2:#32414f;--txt:#ece7dc;--mut:#97a0aa;--dim:#5f6b76;--gold:#d4a853;--gold2:#e8cf8a;--green:#3ecf9b;--red:#e05c5c;--blue:#6db3e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.6 Inter,"Segoe UI",system-ui,sans-serif}
+main{max-width:1220px;margin:0 auto;padding:34px 26px 80px}
+.k{font:600 10px ui-monospace,"Cascadia Code",Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1{font:32px Georgia,serif;margin:6px 0 4px}h2{font:20px Georgia,serif;margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.sub{color:var(--mut);font-size:12.5px;max-width:760px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#232322;padding:1px 5px;border-radius:4px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+select,input[type=text],textarea{background:var(--p2);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:8px 10px;font:12px ui-monospace,monospace;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--gold)}
+textarea{width:100%;min-height:74px;margin-top:8px}
+.btn{border:1px solid var(--line2);background:var(--p2);color:var(--txt);border-radius:8px;padding:8px 14px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer;text-transform:uppercase}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.gold{border-color:var(--gold);color:#0a0b0f;background:var(--gold)}
+pre{background:#0b0b0a;border:1px solid var(--line);border-radius:8px;padding:14px;font:12px/1.5 ui-monospace,monospace;overflow-x:auto;white-space:pre-wrap;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}th{font:700 9px ui-monospace;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line2)}
+td{padding:7px 10px;border-bottom:1px solid rgba(43,53,70,.55);vertical-align:top;word-break:break-all}
+.dim{color:var(--mut)}.tag{display:inline-block;font:700 9px ui-monospace;letter-spacing:.1em;border:1px solid;border-radius:5px;padding:2px 7px;text-transform:uppercase}
+.tag.py{color:var(--blue);border-color:rgba(109,179,232,.5)}.tag.bat{color:var(--gold);border-color:rgba(212,168,83,.5)}
+.gframe{position:fixed;inset:14px;border:1px solid rgba(212,168,83,.14);pointer-events:none;z-index:30}
+.gframe i{position:absolute;font:15px/1 Georgia,serif;font-style:normal;color:rgba(212,168,83,.6);background:var(--bg);padding:3px 7px;transform:translate(-50%,-50%)}
+.gframe i.tl{top:0;left:0}.gframe i.tr{top:0;left:100%}.gframe i.bl{top:100%;left:0}.gframe i.br{top:100%;left:100%}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:980px){.cols{grid-template-columns:1fr}}
+.note{margin-top:26px;border:1px solid #5a4c26;background:#14110a;border-radius:10px;padding:12px 14px;color:#c9bd8f;font-size:12px;line-height:1.55}
+#out b{color:var(--gold2)}
+</style></head>
+<body>
+<div class="gframe"><i class="tl">⚙</i><i class="tr">⚙</i><i class="bl">⚙</i><i class="br">⚙</i></div>
+<main>
+<div class="k">David-OS · Rust core · v0.1</div>
+<h1>API + Actions</h1>
+<p class="sub">A Rust engine for the calls — flexible method/URL/headers/body, receipted every time — with intake for the Python and batch scripts already on disk. Intake a repo folder once; every <code>.py</code> and <code>.bat</code> in it becomes a runnable action with captured output. Nothing is deleted, ever.</p>
+
+<section class="cols">
+<div>
+<h2>API call</h2>
+<div class="bar">
+<select id="m"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option></select>
+<input type="text" id="u" style="flex:1;min-width:240px" value="http://127.0.0.1:8971/api/health">
+<input type="text" id="t" style="width:70px" value="10" title="timeout seconds">
+</div>
+<input type="text" id="h" style="width:100%" placeholder='headers JSON — {"Content-Type":"application/json"}'>
+<textarea id="b" placeholder="body (JSON or text) — optional"></textarea>
+<div class="bar"><button class="btn gold" id="go">Run call →</button><span class="dim" id="stat"></span></div>
+<pre id="out" hidden></pre>
+</div>
+<div>
+<h2>Intake scripts</h2>
+<div class="bar"><input type="text" id="folder" style="flex:1" value="D:\GitHub\David-OSv3\scripts"><button class="btn" id="intake">Intake folder →</button></div>
+<p class="dim" style="font-size:11.5px">Registers every .py / .bat (4 levels deep, skips .git/node_modules/target) as an action. Run with arguments; stdout/stderr/exit captured and receipted.</p>
+<h2>Actions <span class="dim" id="acount"></span></h2>
+<table><thead><tr><th>action</th><th>kind</th><th>path</th><th></th></tr></thead><tbody id="acts"><tr><td class="dim">intake a folder…</td></tr></tbody></table>
+</div>
+</section>
+
+<section>
+<h2>Templates — edit the shape, the next call changes</h2>
+<p class="sub" style="font-size:11.5px">Left: the template. Right: the finished call rendered from it (saved to outbox/). <code>{{var}}</code> placeholders fill from the overrides JSON. Change the template, render again — no restart.</p>
+<div class="cols">
+<div>
+<div class="bar"><select id="tsel"></select><button class="btn" id="tload">load</button></div>
+<textarea id="tedit" style="min-height:190px" placeholder="template JSON"></textarea>
+<div class="bar"><button class="btn gold" id="tsave">save template</button></div>
+<textarea id="tover" style="min-height:56px" placeholder='overrides — {"model":"llama3.1","prompt":"…"}'></textarea>
+<div class="bar"><button class="btn" id="trender">render →</button><button class="btn gold" id="trun">run rendered →</button></div>
+</div>
+<div><h2 style="border:0;margin-top:0">Finished call</h2><pre id="tout" hidden></pre></div>
+</div>
+</section>
+
+<section>
+<h2>Base layers — one change under every call</h2>
+<p class="sub" style="font-size:11.5px">Applied to every API call before dispatch: inject headers, merge body fields, fill <code>{{vars}}</code>. <code>targets:["all"]</code> hits everything; name templates to scope. Edit → Apply — the next call uses it.</p>
+<textarea id="ledit" style="min-height:150px"></textarea>
+<div class="bar"><button class="btn gold" id="lapply">apply layers →</button><span class="dim" id="lstat"></span></div>
+</section>
+
+<section>
+<h2>Method rotator — pools A–D + always-on Inversion</h2>
+<div class="bar">
+<input type="text" id="seed" style="width:120px" placeholder="seed (number)">
+<select id="ndraw"><option>1</option><option selected>2</option><option>3</option></select>
+<button class="btn gold" id="draw">draw methods →</button>
+<span class="dim">same seed → same draw, so a good draw can be redrawn on purpose</span>
+</div>
+<pre id="dout" hidden></pre>
+</section>
+
+<h2>Receipts</h2>
+<table><thead><tr><th>ts</th><th>action</th><th>detail</th></tr></thead><tbody id="rcpts"></tbody></table>
+
+<div class="note"><strong>House rules, ported to Rust.</strong> Calls and script runs append JSONL receipts to <code>%APPDATA%\david-os-rust\receipts.jsonl</code>. Scripts are executed in place from their homes — intake registers, never moves. Batch scripts run under <code>cmd /c</code>; Python under <code>python -B</code>. David rules; the engine only executes.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const invoke=window.__TAURI__.core?window.__TAURI__.core.invoke:window.__TAURI__.invoke;
+$('go').onclick=async()=>{
+  $('stat').textContent='calling…';$('out').hidden=false;$('out').textContent='';
+  try{
+    const r=await invoke('api_call',{method:$('m').value,url:$('u').value,headers:$('h').value,body:$('b').value,timeoutS:+($('t').value||10)});
+    $('stat').innerHTML=r.ok?'<span style="color:var(--green)">'+r.status+'</span>':'<span style="color:var(--red)">failed</span>';
+    $('out').textContent=typeof r.body==='string'?r.body:JSON.stringify(r.body,null,2);
+    if(r.error)$('out').textContent=r.error;
+  }catch(e){$('stat').innerHTML='<span style="color:var(--red)">error</span>';$('out').textContent=String(e)}
+  loadReceipts();
+};
+$('intake').onclick=async()=>{
+  try{const r=await invoke('intake_folder',{folder:$('folder').value});$('acount').textContent='· '+r.total+' registered (+ '+r.added+')';loadActions();loadReceipts();}
+  catch(e){alert(String(e))}
+};
+async function loadActions(){
+  try{
+    const list=await invoke('list_actions');
+    $('acount').textContent='· '+list.length+' registered';
+    $('acts').innerHTML=list.map(a=>'<tr><td><b>'+a.name+'</b></td><td><span class="tag '+a.kind+'">'+a.kind+'</span></td><td class="dim">'+a.path+'</td><td><button class="btn" onclick="run(\''+a.name.replace(/'/g,"\\'")+'\')">run</button></td></tr>').join('')||'<tr><td class="dim">none — intake a folder</td></tr>';
+  }catch(e){}
+}
+async function run(name){
+  const args=prompt('arguments for '+name+' (space-separated, optional)')||'';
+  try{
+    const r=await invoke('run_action',{name,args:args.split(' ').filter(Boolean)});
+    alert(name+' → exit '+r.exit_code+'\n\nSTDOUT (head):\n'+r.stdout.slice(0,900)+(r.stderr?'\n\nSTDERR:\n'+r.stderr.slice(0,400):''));
+  }catch(e){alert(String(e))}
+  loadReceipts();
+}
+async function loadReceipts(){
+  try{
+    const list=await invoke('list_receipts',{n:25});
+    $('rcpts').innerHTML=list.slice().reverse().map(r=>'<tr><td class="dim">'+(r.ts||'')+'</td><td>'+r.action+'</td><td class="dim">'+JSON.stringify(r.detail).slice(0,220)+'</td></tr>').join('')||'<tr><td class="dim">none yet</td></tr>';
+  }catch(e){}
+}
+loadActions();loadReceipts();
+async function loadTemplates(){
+  try{
+    const list=await invoke('list_templates');
+    $('tsel').innerHTML=list.map(t=>'<option>'+t.name+'</option>').join('');
+  }catch(e){}
+}
+$('tload').onclick=async()=>{
+  const list=await invoke('list_templates');
+  const t=list.find(x=>x.name===$('tsel').value);
+  if(t)$('tedit').textContent=JSON.stringify(t,null,2);
+};
+$('tsave').onclick=async()=>{
+  try{await invoke('save_template',{template:$('tedit').value});$('tout').hidden=false;$('tout').textContent='saved.';loadTemplates();loadReceipts();}
+  catch(e){alert(String(e))}
+};
+$('trender').onclick=async()=>{
+  try{
+    const t=JSON.parse($('tedit').value);
+    await invoke('save_template',{template:$('tedit').value});
+    const r=await invoke('render_template',{name:t.name,overrides:$('tover').value});
+    $('tout').hidden=false;
+    $('tout').textContent='call_id: '+r.call_id+'
+'+r.method+' '+r.url+'
+headers: '+r.headers+'
+
+'+r.body;
+  }catch(e){alert(String(e))}
+};
+$('trun').onclick=async()=>{
+  try{
+    const t=JSON.parse($('tedit').value);
+    await invoke('save_template',{template:$('tedit').value});
+    const r=await invoke('run_template',{name:t.name,overrides:$('tover').value,timeoutS:60});
+    $('tout').hidden=false;$('tout').textContent=JSON.stringify(r,null,2);
+  }catch(e){alert(String(e))}
+  loadReceipts();
+};
+async function loadLayers(){
+  try{$('ledit').textContent=JSON.stringify(await invoke('get_layers'),null,2);}catch(e){}
+}
+$('lapply').onclick=async()=>{
+  try{const r=await invoke('set_layers',{layersJson:$('ledit').value});$('lstat').textContent='applied - '+r.count+' layers under every call now';}
+  catch(e){alert(String(e))}
+  loadReceipts();
+};
+$('draw').onclick=async()=>{
+  try{
+    const r=await invoke('draw_methods',{seed:+($('seed').value||Date.now()),n:+($('ndraw').value)});
+    $('dout').hidden=false;
+    $('dout').textContent='ALWAYS ON - inversion
+  '+r.always_on+'
+
+DRAWN
+'+r.drawn.map(m=>'  ['+m.pool+'] '+m.name+' - '+m.question).join('
+');
+  }catch(e){alert(String(e))}
+  loadReceipts();
+};
+loadTemplates();loadLayers();
+</script>
+</body></html>
