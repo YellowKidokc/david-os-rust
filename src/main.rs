@@ -13,6 +13,7 @@ mod pools;
 mod receipts;
 mod templates;
 
+use std::path::PathBuf;
 use std::sync::Mutex;
 
 struct State {
@@ -146,18 +147,21 @@ fn run_template(name: String, overrides: String, timeout_s: u64, state: tauri::S
 #[tauri::command]
 fn list_pools(state: tauri::State<'_, Mutex<State>>) -> Result<serde_json::Value, String> {
     let st = state.lock().map_err(|e| e.to_string())?;
+    let (methods, warning) = st.rotator.load();
     Ok(serde_json::json!({
-        "always_on": pools::INVERSION,
-        "methods": st.rotator.load(),
+        "always_on": st.rotator.inversion(),
+        "source": st.rotator.source.display().to_string(),
+        "warning": warning,
+        "methods": methods,
     }))
 }
 
 #[tauri::command]
 fn draw_methods(seed: u64, n: usize, state: tauri::State<'_, Mutex<State>>) -> Result<serde_json::Value, String> {
     let st = state.lock().map_err(|e| e.to_string())?;
-    let chosen = st.rotator.draw(seed, n);
-    st.receipts.write("draw-methods", serde_json::json!({"seed": seed, "n": n, "drawn": chosen.iter().map(|m| &m.name).collect::<Vec<_>>()}));
-    Ok(serde_json::json!({"always_on": pools::INVERSION, "drawn": chosen}))
+    let (chosen, warning) = st.rotator.draw(seed, n);
+    st.receipts.write("draw-methods", serde_json::json!({"seed": seed, "n": n, "drawn": chosen.iter().map(|m| &m.id).collect::<Vec<_>>()}));
+    Ok(serde_json::json!({"always_on": st.rotator.inversion(), "drawn": chosen, "warning": warning}))
 }
 
 fn write_manifest(dir: &std::path::Path) {
@@ -190,7 +194,7 @@ fn main() {
         registry: actions::Registry::new(data_dir.clone()),
         layers: layers::LayerStack::new(data_dir.clone()),
         templates: templates::Templates::new(data_dir.clone()),
-        rotator: pools::Rotator::new(data_dir.clone()),
+        rotator: pools::Rotator::new(PathBuf::from(r"\\192.168.2.50\h_hp\Obsidian\.APICALLS\25_ROT\pools.json")),
         data_dir,
     });
     tauri::Builder::default()

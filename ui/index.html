@@ -90,6 +90,13 @@ td{padding:7px 10px;border-bottom:1px solid rgba(43,53,70,.55);vertical-align:to
 <pre id="dout" hidden></pre>
 </section>
 
+<section>
+<h2>Atoms — the nerve working parts, hosted</h2>
+<p class="sub" style="font-size:11.5px">Six functional modules from <code>D:\GitHub\nerve\source\html\atoms</code> (copies, not moves — originals stay). One tab at a time; the atom keeps its own state.</p>
+<div class="bar" id="atomtabs"></div>
+<iframe id="atomframe" src="atoms/workbench.html" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;background:#0b0d12"></iframe>
+</section>
+
 <h2>Receipts</h2>
 <table><thead><tr><th>ts</th><th>action</th><th>detail</th></tr></thead><tbody id="rcpts"></tbody></table>
 
@@ -192,6 +199,13 @@ DRAWN
   }catch(e){alert(String(e))}
   loadReceipts();
 };
+const ATOMS=[['workbench','Canon Workbench'],['atom-builder','Claim Atom Builder'],['axiom-builder','Axiom & Claim Builder'],['reconciliation','Reconciliation · S5'],['review','Review Queue'],['capsule','Truth Capsule']];
+$('atomtabs').innerHTML=ATOMS.map((a,i)=>'<button class="btn'+(i?'':' gold')+'" data-a="'+a[0]+'" onclick="showAtom(this)">'+a[1]+'</button>').join('');
+function showAtom(b){
+  document.querySelectorAll('#atomtabs .btn').forEach(x=>x.classList.remove('gold'));
+  b.classList.add('gold');
+  $('atomframe').src='atoms/'+b.dataset.a+'.html';
+}
 loadTemplates();loadLayers();
 </script>
 </body></html>
