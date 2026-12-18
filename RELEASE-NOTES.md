@@ -1,21 +1,14 @@
-# David-OS Rust v0.1
+# David-OS Rust v0.1.1
 
-The Rust core for the API-call layer: a flexible call engine, script intake, and a GUI shell — with every behavior in editable JSON, no recompile required.
+The Rust core for the API-call layer — now with a proper Windows installer.
 
-**Download `david-os-rust.exe` below** and run it. Requires Windows 10/11 (WebView2 is already installed on both).
+**Download `David-OS Rust_0.1.1_x64-setup.exe` below** and run it. Installs like any Windows program (start-menu entry, uninstallable). Requires Windows 10/11 (WebView2 is already on both). `david-os-rust.exe` is also attached for portable use.
 
-## What's inside
+## Since v0.1.0
 
-- **API call** — any method/URL/headers/body, receipted per call.
-- **Intake scripts** — point it at a folder of your `.py` / `.bat` (GitHub clones included); every script becomes a runnable action with captured stdout/stderr/exit.
-- **Templates** — named call shapes; edit the template, the next rendered call changes. Finished calls land in `outbox/`, raw exchanges in `backside/`.
-- **Base layers** — one change under *every* call: headers/body/`{{vars}}` injection, scoped to all calls or named templates.
-- **Method rotator** — reads `.APICALLS\25_ROT\pools.json` (the crew's tested pools; Inversion always-on). Seeded draws: same seed, same draw.
-- **Atoms** — six nerve working modules hosted as tabs: Canon Workbench, Claim Atom Builder, Axiom & Claim Builder, Reconciliation, Review Queue, Truth Capsule.
-- **Receipts** — append-only JSONL, the ground truth of everything the engine did.
-
-## The rule that matters
-
-The binary is dumb and stable. All behavior lives in JSON under `%APPDATA%\david-os-rust\`, re-read on every call. **MANIFEST.md** (written on first run) is the owner's manual — any AI or human can change what the system does by editing those files, with zero recompile and zero reinstall. House rules: never delete; move with a receipt; David rules.
+- **Cathedral Shell skin** — the blackboard look: void-black grid ground, father-gold accents, Cormorant Garamond display type. The GUI now wears the design system from `Cathedral Shell - Theophysics Explorer`.
+- **Nerve atoms hosted** — six working modules as tabs: Canon Workbench, Claim Atom Builder, Axiom & Claim Builder, Reconciliation, Review Queue, Truth Capsule.
+- **Rotator on the single home** — reads `.APICALLS\25_ROT\pools.json` (the crew's tested pools; Inversion always-on; this app never writes it).
+- Everything from v0.1.0 still holds: API engine, script intake, templates + finished calls, base layers under every call, MANIFEST.md config-as-the-interface, receipts.
 
 Source: https://github.com/YellowKidokc/david-os-rust
